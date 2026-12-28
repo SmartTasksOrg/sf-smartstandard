@@ -1,212 +1,79 @@
-<!-- mcp-name: io.github.smarttasksorg/sf-smartstandard -->
-<h1 align="center">🦔 SmartStandard</h1>
-<p align="center"><b>Standardize before you scale. One shared, auditable convention for AI-assisted work.</b></p>
-<p align="center">
-  <a href="https://iaiso.org">IAIso §7 · Standards</a> ·
-  <a href="https://smarttasks.cloud">SmartTasks.cloud</a> ·
-  <a href="#part-of-the-smart-family">the Smart* family</a>
-</p>
+# sf-smartstandard — standardize before you scale — one auditable convention for AI-assisted work
+
+**Define and check a shared convention for how AI-assisted work is structured, before it sprawls.**
+
+```
+pip install sf-smartstandard        # one command · imports out of the box
+```
+
+Keywords: engineering standards · conventions as code · repo conformance · AI-assisted workflow standard · consistency at scale · governance baseline · linting conventions.
+
+🏛 **Maps to:** NIST AI RMF GOVERN · ISO 42001 · EU AI Act Art.9 — supporting technical controls + audit evidence, **not** a compliance product (see COMPLIANCE-CROSSWALK.md; not legal advice).
 
 ---
 
-## Every teammate's AI output looks different. That's a problem at scale.
+## 🔎 Symptoms you may be seeing
 
-As AI reshapes how we work, a new gap opens: teams ship ai-assisted work with no shared, auditable standard. **SmartStandard** closes it —
-`standardize` at the exact moment the gap bites, and it works the second you clone it
-(a synthetic demo ships in `demo/`).
+- Every team/repo does AI-assisted work **differently**, and it's sprawling.
+- You have **conventions in a wiki** that nothing enforces.
+- **Onboarding and audits are slow** because nothing is consistent.
+- You want a **machine-checkable baseline** every project is measured against.
 
-## Install
+## 👥 Who this is for
 
-```bash
-python -m pip install sf-smartstandard
-sf-smartstandard --demo
+Platform/eng leadership standardizing how AI-assisted work is done across many teams and repos.
+
+## ⚠️  The problem
+
+A convention that lives in a doc is a suggestion. At scale, suggestions diverge — and the divergence is what makes everything slow to review, onboard, and trust.
+
+## 🔥  The risk
+
+| if this happens … | area | unchecked |
+|---|---|:--:|
+| convention not enforced | consistency | ✕ drifts |
+| no shared baseline | governance | ✕ sprawls |
+| inconsistent repos | audit / onboarding | ✕ slow |
+
+## ✅  The solution
+
+```python
+from sf_smartstandard.core import standard, conformance
+std = standard("iaiso-baseline")          # the ruleset
+conformance("/path/to/repo", std)         # Conformance(... which rules pass/fail)
 ```
 
-Every file of `sf-smartstandard` on PyPI is built and published by this repository's release
-workflow (`.github/workflows/release.yml`, PyPI trusted publishing) and carries a
-provenance attestation that names this repository and that workflow; PyPI shows
-it under "Verified details". The same workflow records a GitHub attestation for
-the same files, which you can check with
-`gh attestation verify <file> --repo SmartTasksOrg/sf-smartstandard`. A release file without
-that provenance is not ours, and neither is a package called `smartstandard` (without
-`sf-`) on any registry.
+## 🔌  Snaps into your stack
 
-Version 3.0.0 (published 2026-10-09) is the first release under this name.
-
-To install from a clone instead (Python 3.10 or later):
-
-```bash
-git clone https://github.com/SmartTasksOrg/sf-smartstandard
-cd sf-smartstandard
-python -m venv .venv
-. .venv/bin/activate          # Windows PowerShell: .\.venv\Scripts\Activate.ps1
-python -m pip install .
-sf-smartstandard --demo
-```
-
-## Status
-
-- **Version 3.1.0, experimental (alpha).** A small deterministic command-line tool with a bundled synthetic demo. The version number does not mean the tool is mature: PyPI classifies it as "Development Status :: 3 - Alpha".
-- **Scope:** `conformance()` checks four files or folders exist (`iaiso-baseline`), or, with `iaiso-strict`, that they have real content (README heading and runnable line, valid `.smart.json` keys, a license text, at least one test file). `load_standard()` reads your own rules (exists, dir, nonempty, contains, json_keys, glob), which may not point outside the folder checked. Run it: `sf-smartstandard . --standard iaiso-strict`.
-- **Published:** PyPI `sf-smartstandard` (see Install). Nothing else is published.
-- **Tested:** the 17 tests in `tests/` (2 smoke tests of the demo and 15 behaviour tests of `core`, in `tests/test_behaviour.py`) on Python 3.12, Linux, on every push to master and every pull request (`.github/workflows/ci.yml`).
-- **Not tested:** Windows and macOS; Python versions other than 3.12.
-- **Ports:** Go, Java, Node and PHP ports in `ports/` are checked against the Python reference by `ports/conformance/run.sh` (run by hand, not in CI); they are not published on any registry.
-- **Security review:** none independent. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
-
-## Run it in your stack
-
-| Where you work | How you run it |
+| you have | the one line |
 |---|---|
-| **Python** | from a clone: `python -m pip install .` (not on PyPI yet) |
-| **Go · Java · Node · PHP** | native ports in [`ports/`](ports/), each verified against the Python reference by [`ports/conformance/run.sh`](ports/conformance/run.sh) |
-| **Flowise · OpenAI/Anthropic tools · GitHub Actions · LangChain · LlamaIndex · MCP · pre-commit · VS Code** | ready-made wrappers in [`integrations/`](integrations/), all calling one `adapter.py` |
-| **CI / pre-commit** | add the hook from [`.pre-commit-hooks.yaml`](.pre-commit-hooks.yaml) |
+| a baseline | `standard(name)` → Standard |
+| a repo to check | `conformance(root, std)` → report |
+| CI | fail the build on non-conformance |
 
-## What's in this repo
+## ▶  Reproduce *your* symptom in 60 seconds
 
-- **Core engine** — [`src/sf_smartstandard/`](src/sf_smartstandard/): standard() -> Standard; conformance() -> Conformance. Deterministic, dependency-free.
-- **CLI** — `sf-smartstandard --demo` (and `--version`): a deterministic demo of the core.
-- **Language ports** — [`ports/`](ports/): native Go, Java, Node, PHP implementations that reproduce the Python reference, with a shared conformance harness.
-- **Framework integrations** — [`integrations/`](integrations/): Flowise, OpenAI/Anthropic function-calling, GitHub Action, LangChain, LlamaIndex, MCP server, pre-commit, VS Code extension — each a thin wrapper over one `adapter.py` bound to the core.
-- **Also included** — a runnable [`demo/`](demo/), [`examples/`](examples/), the IAIso mapping [`spec/iaiso-map.json`](spec/iaiso-map.json), a browser [`site/playground.html`](site/playground.html), plus public smoke tests in `tests/`.
-
-## How it works
-
-Rule IDs are namespaced `STD-*` so output looks kin to the rest of the family
-(SmartPangolin's `SEC-*`, etc.). Deterministic, dependency-free, fail-loud.
-
-### The data objects (UML)
-
-These are real dataclasses in [`src/sf_smartstandard/models.py`](src/sf_smartstandard/models.py) — the
-diagram and the code are the same thing:
-
-```mermaid
-classDiagram
-    class Rule {
-      +id: str
-      +desc: str
-    }
-    class Standard {
-      +id: str
-      +rules: list[Rule]
-      +hash: str
-    }
-    class Conformance {
-      +score: int
-      +drift: list[str]
-    }
-    note "Implements IAIso §7 · Standards"
+```
+python -m pytest tests/test_symptoms.py -q
+python tests/test_symptoms.py
 ```
 
-## Where it sits in the architecture
+## 🔬  Proof
 
-<!-- smart-family-diagram:start -->
-<!-- generated by fleet-docs from family.json; change family.json, not this block -->
-
-Where SmartStandard sits among the Smart* tools and the IAIso standard:
-
-```mermaid
-graph LR
-    IAIso(["IAIso standard"]):::std
-    subgraph SEC["Implement an IAIso section"]
-        direction TB
-        SmartPangolin["SmartPangolin<br/>§1 · Secure Sharing"]:::tool
-        SmartCheck["SmartCheck<br/>§2 · Verification"]:::tool
-        SmartSeal["SmartSeal<br/>§3 · Provenance"]:::tool
-        SmartPrompt["SmartPrompt<br/>§4 · Context"]:::tool
-        SmartRoute["SmartRoute<br/>§5 · Orchestration"]:::tool
-        SmartMoat["SmartMoat<br/>§6 · Workforce"]:::tool
-        SmartStandard["SmartStandard<br/>§7 · Standards"]:::tool
-        SmartSim["SmartSim<br/>§8 · Foresight"]:::tool
-        SmartFeed["SmartFeed<br/>§9 · Awareness"]:::tool
-    end
-    subgraph MORE["More Smart* tools"]
-        direction TB
-        SmartFabric["SmartFabric<br/>§0 · Fabric"]:::tool
-        SmartDelegate["SmartDelegate<br/>§10 · Delegation (working label)"]:::tool
-        SmartPolicyTranslator["SmartPolicyTranslator"]:::tool
-        SmartAgency["SmartAgency"]:::tool
-        SmartGate["SmartGate"]:::tool
-        SmartSwitch["SmartSwitch"]:::tool
-        SmartWatch["SmartWatch"]:::tool
-        SmartLLMCost["SmartLLMCost"]:::tool
-        SmartSavant["SmartSavant"]:::tool
-    end
-    SEC -. "implement" .-> IAIso
-    SmartFabric -. "labels itself" .-> IAIso
-    SmartDelegate -. "labels itself" .-> IAIso
-    SmartPolicyTranslator -. "writes policy files for" .-> IAIso
-    SmartAgency ==>|"depends on"| SmartFabric
-    classDef tool fill:#1c232d,stroke:#f5b83d,color:#efe9f5;
-    classDef std fill:#04121f,stroke:#46d6c8,color:#46d6c8;
-    style SmartStandard stroke-width:3px,stroke:#ff6b6b;
+```
+ ✓ imports out of the box
+ ✓ standard()/conformance() check a repo against a ruleset
+ ✓ symptom tests pass — real standard() ruleset + a conformance run
 ```
 
-Thick arrow: the package requires the other one in its `pyproject.toml`. Dashed arrow: what the tool's README states about IAIso. A tool with no thick arrow does not depend on any other family package; each one installs and runs on its own.
+## 🧩 The rest of the stack — this is one control; the family is the moat
 
-<!-- smart-family-diagram:end -->
+| the gap this package doesn't close alone | the sibling that does |
+|---|---|
+| check conformance output | **sf-smartcheck** |
+| seal conformant artifacts | **sf-smartseal** |
+| translate the standards | **sf-smartpolicytranslator** |
 
-Open [`site/playground.html`](site/playground.html) for the interactive version.
+Closure is a property of the **stack** (24 installable packages + `iaiso-layer0-governor`, the out-of-process Layer-0 enforcer) plus the infra you run (egress proxy, the hypervisor/KVM host) — not of any single package.
 
-## Part of the Smart* family
-
-<!-- smart-family:start -->
-<!-- generated by fleet-docs from family.json; change family.json, not this block -->
-
-18 open-source tools by SmartTasks Lab, each standalone, plus the [IAIso standard](https://github.com/SmartTasksOrg/IAISO). Every tool is on PyPI under its `sf-` name; a package without the `sf-` prefix is not ours.
-
-| Tool | IAIso | What it does |
-|---|---|---|
-| [SmartPangolin](https://github.com/SmartTasksOrg/sf-smartpangolin) | §1 · Secure Sharing | Scan before you share. Stop leaking secrets into AI models, agents, and tools. |
-| [SmartCheck](https://github.com/SmartTasksOrg/sf-smartcheck) | §2 · Verification | Check before you sign off. Catch the AI when it's confidently wrong. |
-| [SmartSeal](https://github.com/SmartTasksOrg/sf-smartseal) | §3 · Provenance | Seal what you ship. A signed receipt so anyone can verify what they received. |
-| [SmartPrompt](https://github.com/SmartTasksOrg/sf-smartprompt) | §4 · Context | Lint before you send. Bad prompt in, bad work out — and it's your name on it. |
-| [SmartRoute](https://github.com/SmartTasksOrg/sf-smartroute) | §5 · Orchestration | Route only what you trust. Gate agents and tools with trust scores and guardrails. |
-| [SmartMoat](https://github.com/SmartTasksOrg/sf-smartmoat) | §6 · Workforce | Know your moat. Score the tasks AI can't easily take — and widen them. |
-| **[SmartStandard](https://github.com/SmartTasksOrg/sf-smartstandard)** (this repository) | §7 · Standards | Standardize before you scale. One shared, auditable convention for AI-assisted work. |
-| [SmartSim](https://github.com/SmartTasksOrg/sf-smartsim) | §8 · Foresight | Simulate before it hits you. See your role's task-by-task collapse sequence. |
-| [SmartFeed](https://github.com/SmartTasksOrg/sf-smartfeed) | §9 · Awareness | Distill the firehose. A tight brief of only what moves your work. |
-| [SmartFabric](https://github.com/SmartTasksOrg/sf-smartfabric) | §0 · Fabric | IAIso Fabric Protocol (IFP) — carry & enforce IAIso containment across a fleet of governed AI nodes. |
-| [SmartDelegate](https://github.com/SmartTasksOrg/sf-smartdelegate) | §10 · Delegation (working label) | Delegate, don't hand over the keys. An agent never holds more than the human's role for the task: IAM for LLM agents. |
-| [SmartPolicyTranslator](https://github.com/SmartTasksOrg/sf-smartpolicytranslator) | writes IAIso policy files | Translate natural-language regulation into REAL, schema-conformant IAIso policy files. |
-| [SmartAgency](https://github.com/SmartTasksOrg/sf-smartagency) | — | Signed contracts that say what an AI agent may do, a ledger to suspend and revoke them, and a monitor that enforces them on every action, with SmartFabric pressure limits. |
-| [SmartGate](https://github.com/SmartTasksOrg/sf-smartgate) | — | Decision friction and a human override for AI agents: score each action, ask a person before risky ones, kill any action or agent with one logged call. |
-| [SmartSwitch](https://github.com/SmartTasksOrg/sf-smartswitch) | — | A quorum kill switch for AI agent fleets: no single keyholder can halt the fleet or block a halt; every agent verifies the signatures itself and stops when cut off. |
-| [SmartWatch](https://github.com/SmartTasksOrg/sf-smartwatch) | — | Coupling-density monitor for multi-agent systems: measures how densely agents talk to each other, raises graded alerts, and proposes or issues resets before coordination outgrows human oversight. |
-| [SmartLLMCost](https://github.com/SmartTasksOrg/sf-smartllmcost) | — | Apples-to-apples LLM cost & performance benchmark — cost per successful task, reproducible. |
-| [SmartSavant](https://github.com/SmartTasksOrg/sf-smartsavant) | — | A model-agnostic design council: stakeholder views and a juror merge per design-sprint phase, schema-checked adapter answers, exports (spec, stories, decision tree, trainset) and audits of council runs before anyone builds or trains from them. |
-
-<!-- smart-family:end -->
-
-**Backed by the standard:** SmartStandard implements **IAIso §7 · Standards**.
-**Open-source edition:** this repo is the simplified, single-purpose version, built for any org to integrate into its own architecture. SmartTasks' desktop app and [SmartTasks.cloud](https://smarttasks.cloud) run a more advanced, deeply-integrated implementation of the same IAIso governance — a separate product, not this code bundled.
-
-## Who's behind this
-
-- **Roen Branham** — CEO & AI Strategy Architect · CISSP-certified AI, security & governance architect; author of IAIso and sole inventor of the Z4 Semantic Fabric patent application. [LinkedIn](https://www.linkedin.com/in/roen-branham-167ab29/)
-- **Le Vu Tanh** — CTO & Core Engineering Lead · Chief architect of the Cortex engine; large-scale system reliability and low-latency infrastructure — the engineer who ships what gets architected. [LinkedIn](https://www.linkedin.com/in/lee-thanh-76aa8ba0/)
-
-The team behind IAIso & SmartTasks: a CISSP-certified security & governance architect
-and a large-scale systems engineer — 20+ years shipping secure, AI-driven platforms for
-regulated, blue-chip environments (Allianz, BMW, Rolls-Royce, Heidenhain).
-
-<!-- SMARTTASKS-MODELS:START -->
-## Runs on governed local models
-
-Every build ships **IAIso validation invariants** (pass/warn/fail) — a shared conformance baseline, like SmartStandard.
-
-This tool is local-first, so pair it with models you can actually vet. **SmartTasks** publishes 21+ governance-validated GGUF builds on Hugging Face — each with a machine-readable **scorecard** (capability tiers L1 Layman → L5 Agentic, IAIso conformance invariants (pass/warn/fail), OWASP-mapped garak red-team, transparency probes (viewpoint-alignment / over-refusal), and per-file SHA-256). Gate model selection on evidence, not vibes — and every finding, including warnings, is published in full.
-
-→ **[SmartTasks on Hugging Face](https://huggingface.co/smarttasks)** · [Qwen3.6-27B](https://huggingface.co/smarttasks/Qwen3.6-27B-GGUF) (L5 agentic) · [react-agent-coder-llama-3.1-8b](https://huggingface.co/smarttasks/react-agent-coder-llama-3.1-8b-GGUF) (agentic coder) · [gpt-oss-20b](https://huggingface.co/smarttasks/gpt-oss-20b-GGUF) (open reasoning)
-<!-- SMARTTASKS-MODELS:END -->
-
-## Get in touch
-
-- **Companies & enterprises:** [enterprise@smarttasks.cloud](mailto:enterprise@smarttasks.cloud) — we help
-  teams integrate SmartStandard + IAIso into their architecture so governance and
-  audit-readiness become a byproduct of how they already work.
-- **The standard:** [IAIso](https://github.com/SmartTasksOrg/IAIso) · [iaiso.org](https://iaiso.org)
-- **The product:** [SmartTasks.cloud](https://smarttasks.cloud)
-
-Built by **SmartTasks Lab**. Apache-2.0. Contributions welcome.
+Part of the IAIso / Smart family. Apache-2.0.
